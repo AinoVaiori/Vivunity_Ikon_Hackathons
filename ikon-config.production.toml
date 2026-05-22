@@ -1,0 +1,26 @@
+# Database configurations for allocating databases for the app (run 'ikon app config' to apply changes)
+# Assigned database connection info is available via app.Databases in the app. Use 'ikon app db' commands to manage databases.
+# Format: "name:type" - valid types: postgres
+# Examples: "mydb:postgres"
+Databases = []
+
+# Activation configuration for the app (app activation is separate from deployment)
+[Activation]
+# Whether to stop all active sessions of the app when a version of the app is activated
+StopSessions = true
+
+# Authentication configuration for the app frontend
+[Auth]
+# Whether the frontend requires authentication before connection to the app is established
+Enabled = true
+# Available methods: google, microsoft, guest
+Methods = ["google", "microsoft", "email", "guest"]
+# If non-empty, only allow users with email addresses from these domains to authenticate (e.g. ["mycompany.com"])
+DomainAllowlist = []
+
+# Target information for deployment (automatically configured with 'ikon app config')
+[Target]
+OrganisationId = "6a104d33702dabe306b3d876"
+SpaceId = "6a1057ba702dabe306b3d8da"
+ChannelId = "6a1057ba702dabe306b3d8db"
+Name = "Vivunity"
