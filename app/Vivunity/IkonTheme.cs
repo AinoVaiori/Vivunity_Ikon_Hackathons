@@ -51,18 +51,18 @@ public sealed class Theme : ITheme
             /* Colour scales */
 
             /* Brand */
-            --brand-25:  #fdfaff;
-            --brand-50:  #f9f5ff;
-            --brand-100: #f4ebff;
-            --brand-200: #e9d7fe;
-            --brand-300: #d6bbfb;
-            --brand-400: #b692f6;
-            --brand-500: #9d76ed;
-            --brand-600: #7e56d8;
-            --brand-700: #6840c6;
-            --brand-800: #52379e;
-            --brand-900: #422f7d;
-            --brand-950: #2b1b5e;
+            --brand-25:  #f3fcfc;
+        --brand-50:  #e7f8f8;
+        --brand-100: #cff1f1;
+        --brand-200: #a7e4e5;
+        --brand-300: #78d3d5;
+        --brand-400: #48bec1;
+        --brand-500: #27a8ac;
+        --brand-600: #1f888c;
+        --brand-700: #1b6e72;
+        --brand-800: #18585b;
+        --brand-900: #16494b;
+        --brand-950: #092b2d;
 
             /* Neutral */
             --neutral-25:  #fcfcfc;
