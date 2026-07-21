@@ -1,5 +1,26 @@
 public partial class VivunityApp
 {
+
+    private void RenderPublicHeader(UIView view)
+    {
+        view.Row([
+            "w-full items-center justify-between px-8 py-4",
+        "border-b border-[--border-secondary] bg-[--bg-card]"
+        ], content: view =>
+        {
+            view.Text(
+                ["text-lg font-bold text-[--text-primary]"],
+                "Vivunity"
+            );
+
+            view.Row(["items-center gap-5"], content: view =>
+            {
+                SidebarLink(view, VivPage.Landing, "Home");
+                SidebarLink(view, VivPage.Hackathons, "Hackathons");
+                SidebarLink(view, VivPage.Vivi, "Talk to Vivi");
+            });
+        });
+    }
     private void RenderSidebar(UIView view)
     {
         view.Column([
@@ -24,17 +45,25 @@ public partial class VivunityApp
 
             view.Column(["gap-0.5"], content: view =>
             {
+                // Public navigation
                 SidebarItem(view, VivPage.Landing, "Home", "home");
-                SidebarItem(view, VivPage.Vivi, "Vivi Agent", "sparkles");
-                SidebarItem(view, VivPage.Profile, "Profile", "user-round");
-                SidebarItem(view, VivPage.Matches, "Matches", "heart-handshake");
                 SidebarItem(view, VivPage.Hackathons, "Hackathons", "trophy");
-                SidebarItem(view, VivPage.Messages, "Messages", "message-circle");
-                SidebarItem(view, VivPage.Dashboard, "Dashboard", "layout-dashboard");
+                SidebarItem(view, VivPage.Vivi, "Talk to Vivi", "sparkles");
 
-                if (_activeTeamId.Value != null)
+                // Navigation available only to signed-in users
+                if (IsAuthenticated)
                 {
-                    SidebarItem(view, VivPage.TeamRoom, "Team Room", "users-round");
+                    view.Box(["h-3"]);
+
+                    SidebarItem(view, VivPage.Profile, "Profile", "user-round");
+                    SidebarItem(view, VivPage.Matches, "Matches", "heart-handshake");
+                    SidebarItem(view, VivPage.Messages, "Messages", "message-circle");
+                    SidebarItem(view, VivPage.Dashboard, "Dashboard", "layout-dashboard");
+
+                    if (_activeTeamId.Value != null)
+                    {
+                        SidebarItem(view, VivPage.TeamRoom, "Team Room", "users-round");
+                    }
                 }
             });
 

@@ -64,22 +64,12 @@ public partial class VivunityApp(IApp<SessionIdentity, ClientParameters> app)
 
     private async Task OnClientJoinedAsync(ClientJoinedEventArgs args)
     {
-        var userId = args.ClientContext.UserId;
-
-        if (string.IsNullOrEmpty(userId))
-        {
-            return;
-        }
-
-        var name = string.IsNullOrEmpty(args.ClientContext.Description) ? "Anonymous" : args.ClientContext.Description;
-        var uid = await EnsureUserAsync(userId, name);
-        _currentUserId.Value = uid;
-
         if (!string.IsNullOrEmpty(args.ClientContext.Theme))
         {
-            _currentTheme.Value = args.ClientContext.Theme == Constants.DarkTheme
-                ? Constants.DarkTheme
-                : Constants.LightTheme;
+            _currentTheme.Value =
+                args.ClientContext.Theme == Constants.DarkTheme
+                    ? Constants.DarkTheme
+                    : Constants.LightTheme;
         }
 
         var initial = ParsePath(args.ClientContext.InitialPath);
@@ -88,6 +78,22 @@ public partial class VivunityApp(IApp<SessionIdentity, ClientParameters> app)
         {
             _page.Value = page;
         }
+
+        var userId = args.ClientContext.UserId;
+
+        if (string.IsNullOrEmpty(userId))
+        {
+            _currentUserId.Value = null;
+            return;
+        }
+
+        var name =
+            string.IsNullOrEmpty(args.ClientContext.Description)
+                ? "Anonymous"
+                : args.ClientContext.Description;
+
+        var uid = await EnsureUserAsync(userId, name);
+        _currentUserId.Value = uid;
     }
 
     private Task OnPathChangedAsync(NavigationPathChangedEventArgs args)
@@ -121,39 +127,62 @@ public partial class VivunityApp(IApp<SessionIdentity, ClientParameters> app)
 
     private void RenderUI(UIView view)
     {
+        if (!IsAuthenticated)
+        {
+            view.Column(["min-h-screen bg-[--bg-background]"], content: view =>
+            {
+                RenderPublicHeader(view);
+
+                view.Column(["flex-1 min-h-screen overflow-auto"], content: view =>
+                {
+                    RenderCurrentPage(view);
+                });
+            });
+
+            return;
+        }
+
         view.Row(["min-h-screen bg-[--bg-background]"], content: view =>
         {
             RenderSidebar(view);
 
             view.Column(["flex-1 min-h-screen overflow-auto"], content: view =>
             {
-                switch (_page.Value)
-                {
-                    case VivPage.Landing: RenderLandingPage(view); break;
-                    case VivPage.Profile: RenderProfilePage(view); break;
-                    case VivPage.Matches: RenderMatchesPage(view); break;
-                    case VivPage.Hackathons: RenderHackathonListPage(view); break;
-                    case VivPage.HackathonDetail: RenderHackathonDetailPage(view); break;
-                    case VivPage.Messages: RenderMessagesPage(view); break;
-                    case VivPage.Dashboard: RenderDashboardPage(view); break;
-                    case VivPage.TeamRoom: RenderTeamRoomPage(view); break;
-                    case VivPage.Submission: RenderSubmissionPage(view); break;
-                    case VivPage.Judging: RenderJudgingPage(view); break;
-                    case VivPage.Organiser: RenderOrganiserPage(view); break;
-                    case VivPage.Admin: RenderAdminPage(view); break;
-                    case VivPage.Vivi: RenderViviPage(view); break;
-                    case VivPage.Faq: RenderFaqPage(view); break;
-                    case VivPage.Privacy: RenderPrivacyPage(view); break;
-                    case VivPage.Terms: RenderTermsPage(view); break;
-                }
-
-                if (!string.IsNullOrEmpty(_statusLine.Value))
-                {
-                    view.Text(["text-xs text-[--text-tertiary] italic px-6 py-2"], _statusLine.Value);
-                }
+                RenderCurrentPage(view);
             });
         });
     }
+    private void RenderCurrentPage(UIView view)
+    {
+        switch (_page.Value)
+        {
+            case VivPage.Landing: RenderLandingPage(view); break;
+            case VivPage.Profile: RenderProfilePage(view); break;
+            case VivPage.Matches: RenderMatchesPage(view); break;
+            case VivPage.Hackathons: RenderHackathonListPage(view); break;
+            case VivPage.HackathonDetail: RenderHackathonDetailPage(view); break;
+            case VivPage.Messages: RenderMessagesPage(view); break;
+            case VivPage.Dashboard: RenderDashboardPage(view); break;
+            case VivPage.TeamRoom: RenderTeamRoomPage(view); break;
+            case VivPage.Submission: RenderSubmissionPage(view); break;
+            case VivPage.Judging: RenderJudgingPage(view); break;
+            case VivPage.Organiser: RenderOrganiserPage(view); break;
+            case VivPage.Admin: RenderAdminPage(view); break;
+            case VivPage.Vivi: RenderViviPage(view); break;
+            case VivPage.Faq: RenderFaqPage(view); break;
+            case VivPage.Privacy: RenderPrivacyPage(view); break;
+            case VivPage.Terms: RenderTermsPage(view); break;
+        }
+
+        if (!string.IsNullOrEmpty(_statusLine.Value))
+        {
+            view.Text(
+                ["text-xs text-[--text-tertiary] italic px-6 py-2"],
+                _statusLine.Value
+            );
+        }
+    }
+    
 
     private void SetStatus(string text) => _statusLine.Value = text;
 
@@ -251,6 +280,7 @@ public partial class VivunityApp(IApp<SessionIdentity, ClientParameters> app)
 
     private VivUser? CurrentUser =>
         _currentUserId.Value is { } uid && _users.Value.TryGetValue(uid, out var u) ? u : null;
+    private bool IsAuthenticated => _currentUserId.Value is not null;
 
     private UserRole CurrentRole => CurrentUser?.Role ?? UserRole.Participant;
     private bool IsOrganiser => CurrentRole is UserRole.Organiser or UserRole.Admin;
